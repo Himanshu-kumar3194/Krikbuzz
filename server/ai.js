@@ -350,7 +350,7 @@ async function askMatch(db, llm, match, question) {
 
   if (OUT_OF_SCOPE.test(q)) return refuse('out_of_scope');
   const { players, teams, unknown } = resolveEntities(question);
-  if (unknown) return { answer: `I don't have any data for "${unknown}" in this match. ${REFUSAL}`, refused: true, reason: 'unknown_entity' };
+  if (unknown) return { answer: `I don't have any data for "${unknown}" in this match. I can only answer from its recorded deliveries.`, refused: true, reason: 'unknown_entity' };
 
   if (players.length) {
     return { answer: players.slice(0, 2).map((p) => playerAnswer(p, sb, q)).join(' '), refused: false, intent: 'player', game };

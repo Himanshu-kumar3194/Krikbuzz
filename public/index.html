@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2e">
+  <meta name="description" content="Krikbuzz Live: ball-by-ball scores, AI commentary, predictions, fan chat and Ask the match.">
+  <title>Krikbuzz Live</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="brand" aria-label="Krikbuzz Live">Krik<span>buzz</span> <em>LIVE</em></div>
+    <div class="top-actions">
+      <span id="conn" class="conn conn-connecting" role="status" aria-live="polite"><i aria-hidden="true"></i><b id="connText">Connecting</b></span>
+      <button id="alertBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="Turn on wicket alerts" title="Wicket alerts">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+      </button>
+      <button id="accountBtn" class="btn btn-small" type="button">Sign in</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <nav class="tabs" role="tablist" aria-label="Match centre sections">
+    <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true" data-tab="live"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 13h4l3-9 4 16 3-7h4v-2h-5.4L14 15 10 0 6.4 11H3v2Z" transform="translate(0 2)"/></svg><span>Live</span></button>
+    <button role="tab" id="tab-predict" aria-controls="panel-predict" aria-selected="false" tabindex="-1" data-tab="predict"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2 9.2 8.6 2 9.3l5.4 4.7L5.8 21 12 17.3 18.2 21l-1.6-7 5.4-4.7-7.2-.7L12 2Z"/></svg><span>Predict</span></button>
+    <button role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1" data-tab="board"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 21h4V9H5v12Zm5 0h4V3h-4v18Zm5 0h4v-8h-4v8Z"/></svg><span>Board</span></button>
+    <button role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1" data-tab="chat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg><span>Chat</span></button>
+    <button role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="false" tabindex="-1" data-tab="ask"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 16h-2v-2h2v2Zm1.8-7.2-.9.9c-.7.7-.9 1.1-.9 2.3h-2v-.5c0-1 .3-1.8.9-2.4l1.2-1.3a1.7 1.7 0 0 0 .5-1.2 2 2 0 0 0-4 0H7.5a4 4 0 0 1 8 0c0 .9-.3 1.600-.7 2.200Z"/></svg><span>Ask</span></button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <!-- LIVE -->
+    <section id="panel-live" class="panel" role="tabpanel" aria-labelledby="tab-live">
+      <div id="liveError" class="state state-error" role="alert" hidden>
+        <p><strong>Couldn't load the match.</strong></p><p id="liveErrorMsg"></p>
+        <button class="btn" id="retryBtn" type="button">Try again</button>
+      </div>
+
+      <article id="scoreCard" class="score-card" aria-label="Scoreboard" aria-busy="true">
+        <div class="sk sk-score" id="scoreSkeleton" aria-hidden="true"></div>
+        <div id="scoreBody" hidden>
+          <p class="score-team"><span id="scTeam"></span> <small id="scInnings"></small></p>
+          <p class="score-main"><span id="scRuns" aria-label="Score">0/0</span><span class="score-overs" id="scOvers">0.0 ov</span></p>
+          <p class="score-meta"><span id="scRR">RR 0.00</span><span id="scChase" hidden></span></p>
+          <p id="scResult" class="score-result" hidden></p>
+          <dl class="crease" id="crease">
+            <div><dt>On strike</dt><dd id="scStriker">-</dd></div>
+            <div><dt>Non-striker</dt><dd id="scNonStriker">-</dd></div>
+            <div><dt>Bowler</dt><dd id="scBowler">-</dd></div>
+          </dl>
+          <div class="over-row"><span class="over-label" id="overLabel">This over</span><ol class="chips" id="overChips" aria-labelledby="overLabel"></ol></div>
+          <p id="prevResult" class="muted small" hidden></p>
+        </div>
+      </article>
+
+      <section id="summaryBox" class="card" hidden aria-labelledby="sumTitle">
+        <h2 id="sumTitle">Innings summary</h2>
+        <p id="sumHeadline" class="strong"></p>
+        <ul id="sumList" class="plain"></ul>
+        <p class="muted small" id="sumSource"></p>
+      </section>
+
+      <section aria-labelledby="feedTitle">
+        <h2 id="feedTitle" class="section-title">Ball by ball</h2>
+        <div id="feedEmpty" class="state" hidden><p>No balls yet. The first delivery is on its way.</p></div>
+        <ol id="feed" class="feed" aria-label="Ball by ball commentary, newest first"></ol>
+      </section>
+    </section>
+
+    <!-- PREDICT -->
+    <section id="panel-predict" class="panel" role="tabpanel" aria-labelledby="tab-predict" hidden>
+      <h2 class="section-title">Predict the next over</h2>
+      <div class="card" id="predictCard">
+        <p id="predictPrompt" class="strong"></p>
+        <p class="muted small">How many runs will be scored in that over? Closes the moment the over's first ball is bowled. 10 points for the right bucket, 3 for the neighbouring one.</p>
+        <fieldset id="bucketSet" class="buckets">
+          <legend class="sr-only">Runs bucket</legend>
+        </fieldset>
+        <button class="btn btn-primary" id="lockBtn" type="button">Lock in prediction</button>
+        <p id="predictMsg" class="msg" role="status"></p>
+      </div>
+      <h3 class="section-title">Your predictions</h3>
+      <div id="myPredEmpty" class="state"><p>Nothing yet. Pick a bucket above for the next over.</p></div>
+      <ul id="myPreds" class="plain preds"></ul>
+    </section>
+
+    <!-- BOARD -->
+    <section id="panel-board" class="panel" role="tabpanel" aria-labelledby="tab-board" hidden>
+      <h2 class="section-title">Leaderboard</h2>
+      <div id="boardSkeleton" class="sk sk-list" aria-hidden="true"></div>
+      <div id="boardEmpty" class="state" hidden><p>No predictions scored yet. Make one and climb the table.</p></div>
+      <table id="boardTable" class="board" hidden>
+        <caption class="sr-only">Prediction leaderboard</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Fan</th><th scope="col" class="num">Correct</th><th scope="col" class="num">Points</th></tr></thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </section>
+
+    <!-- CHAT -->
+    <section id="panel-chat" class="panel panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+      <h2 class="section-title">Fan chat</h2>
+      <div id="chatEmpty" class="state"><p>It's quiet in here. Say something about the match.</p></div>
+      <ol id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="Fan chat messages"></ol>
+      <form id="chatForm" class="composer" autocomplete="off">
+        <label for="chatInput" class="sr-only">Message</label>
+        <input id="chatInput" type="text" maxlength="280" placeholder="Cheer, groan, argue about the review..." required>
+        <button class="btn btn-primary" type="submit" id="chatSend">Send</button>
+      </form>
+      <p id="chatMsg" class="msg" role="alert"></p>
+    </section>
+
+    <!-- ASK -->
+    <section id="panel-ask" class="panel" role="tabpanel" aria-labelledby="tab-ask" hidden>
+      <h2 class="section-title">Ask the match</h2>
+      <p class="muted small">Answers come only from the recorded deliveries. If the data can't answer it, I'll say so.</p>
+      <ul class="suggest plain" id="suggest" aria-label="Suggested questions"></ul>
+      <form id="askForm" class="composer" autocomplete="off">
+        <label for="askInput" class="sr-only">Your question</label>
+        <input id="askInput" type="text" maxlength="300" placeholder="Who is the top scorer?" required>
+        <button class="btn icon-btn" type="button" id="micBtn" aria-label="Ask by voice" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <button class="btn btn-primary" type="submit" id="askSend">Ask</button>
+      </form>
+      <label class="check"><input type="checkbox" id="speakToggle"> Read answers aloud</label>
+      <p id="askMsg" class="msg" role="alert"></p>
+      <ol id="askLog" class="ask-log" aria-live="polite" aria-label="Questions and answers"></ol>
+    </section>
+  </main>
+
+
+  <dialog id="authDialog" aria-labelledby="authTitle">
+    <form id="authForm" method="dialog" novalidate>
+      <h2 id="authTitle">Sign in to play</h2>
+      <div class="seg" role="group" aria-label="Account mode">
+        <button type="button" id="modeLogin" aria-pressed="true">Sign in</button>
+        <button type="button" id="modeSignup" aria-pressed="false">Create account</button>
+      </div>
+      <label id="nameRow" hidden>Display name<input id="authName" type="text" autocomplete="nickname" maxlength="40"></label>
+      <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
+      <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required></label>
+      <p id="authMsg" class="msg" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="authCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="authSubmit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
