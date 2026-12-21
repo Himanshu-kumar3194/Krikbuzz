@@ -1,0 +1,25 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "description": "Krikbuzz Live: real-time cricket match centre",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test --test-concurrency=1 tests/",
+    "test:unit": "node --test tests/engine.test.js tests/moderation.test.js tests/ai.test.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "ioredis": "^6.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "web-push": "^4.0.0",
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
