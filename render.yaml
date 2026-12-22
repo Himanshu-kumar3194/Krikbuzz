@@ -1,0 +1,12 @@
+# One-click deploy on Render (single instance, persistent disk for SQLite). Set LLM key + ADMIN_PASSWORD in the dashboard.
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: docker
+    plan: starter            # free plans sleep, which stops the simulator; use an always-on plan
+    healthCheckPath: /api/health
+    disk: { name: data, mountPath: /data, sizeGB: 1 }
+    envVars:
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: JWT_SECRET, generateValue: true }

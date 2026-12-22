@@ -1,0 +1,26 @@
+# Two app instances + Redis pub/sub + nginx round-robin (G1). Both instances share one SQLite file on a
+# single host via a volume (WAL mode); for multi-host swap the storage layer for Postgres (see README).
+services:
+  redis:
+    image: redis:7-alpine
+  app1: &app
+    build: .
+    environment: &env
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-KrikAdmin#2026}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    volumes: [data:/data]
+    depends_on: [redis]
+  app2:
+    <<: *app
+  nginx:
+    image: nginx:alpine
+    ports: ["8080:80"]
+    volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: [app1, app2]
+volumes:
+  data:
