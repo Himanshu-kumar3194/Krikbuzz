@@ -134,7 +134,7 @@ async function createApp(options = {}) {
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
   app.get('/api/status', (req, res) => res.json({
     instance: instanceId, uptimeSec: Math.round(process.uptime()), wsClients: hub.clientCount('demo'), lastSeq: store.lastSeq(db, 'demo'),
-    redis: !!transport, llm: llm.info(), push: push.count(), hub: hub.stats,
+    redis: !!transport, llm: llm.info(), llmStats: llm.stats(), push: push.count(), hub: hub.stats,
   }));
 
   // ---- auth ----------------------------------------------------------------------------------------------------

@@ -14,8 +14,14 @@ function resolveConfig(env = process.env) {
   return null;
 }
 
+async function httpError(res) {
+  let detail = '';
+  try { detail = (await res.text()).replace(/\s+/g, ' ').slice(0, 200); } catch { /* ignore */ }
+  return new Error(`HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
+}
+
 function createLLM(cfg) {
-  const state = { failures: 0, openUntil: 0 };
+  const state = { failures: 0, openUntil: 0, ok: 0, failed: 0, lastError: null, lastErrorAt: null };
   const enabled = () => !!cfg && Date.now() >= state.openUntil;
 
   async function chat({ system, user, json = false, maxTokens = 160, timeoutMs = 3500 }) {
@@ -34,7 +40,7 @@ function createLLM(cfg) {
             generationConfig: { maxOutputTokens: maxTokens, temperature: 0.6, ...(json ? { responseMimeType: 'application/json' } : {}) },
           }),
         });
-        if (!res.ok) throw new Error(`llm_http_${res.status}`);
+        if (!res.ok) throw await httpError(res);
         const data = await res.json();
         text = data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
       } else {
@@ -47,13 +53,16 @@ function createLLM(cfg) {
             ...(json ? { response_format: { type: 'json_object' } } : {}),
           }),
         });
-        if (!res.ok) throw new Error(`llm_http_${res.status}`);
+        if (!res.ok) throw await httpError(res);
         const data = await res.json();
         text = data.choices?.[0]?.message?.content || '';
       }
-      state.failures = 0;
+      state.failures = 0; state.ok++;
       return String(text).trim();
     } catch (e) {
+      state.failed++;
+      if (e.message !== state.lastError) console.warn(`[llm] ${cfg.provider}/${cfg.model} failed: ${e.message}`);   // visible in the server log
+      state.lastError = e.message; state.lastErrorAt = new Date().toISOString();
       // 3 consecutive failures -> stop calling the provider for 30s (fallbacks keep the product working).
       if (++state.failures >= 3) { state.openUntil = Date.now() + 30000; state.failures = 0; }
       throw e;
@@ -62,7 +71,7 @@ function createLLM(cfg) {
     }
   }
 
-  return { enabled, chat, info: () => (cfg ? { provider: cfg.provider, model: cfg.model } : null) };
+  return { enabled, chat, stats: () => ({ ok: state.ok, failed: state.failed, lastError: state.lastError, lastErrorAt: state.lastErrorAt, pausedUntil: state.openUntil > Date.now() ? new Date(state.openUntil).toISOString() : null }), info: () => (cfg ? { provider: cfg.provider, model: cfg.model } : null) };
 }
 
 module.exports = { createLLM, resolveConfig };
