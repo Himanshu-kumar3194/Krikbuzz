@@ -7,7 +7,7 @@
 function resolveConfig(env = process.env) {
   const forced = (env.LLM_PROVIDER || '').toLowerCase();
   const pick = (provider, key, model, baseUrl) => ({ provider, apiKey: key, model: env.LLM_MODEL || model, baseUrl: env.LLM_BASE_URL || baseUrl });
-  if ((forced === 'gemini' || !forced) && env.GEMINI_API_KEY) return pick('gemini', env.GEMINI_API_KEY, 'gemini-2.5-flash', 'https://generativelanguage.googleapis.com/v1beta');
+  if ((forced === 'gemini' || !forced) && env.GEMINI_API_KEY) return pick('gemini', env.GEMINI_API_KEY, 'gemini-3.5-flash-lite', 'https://generativelanguage.googleapis.com/v1beta');
   if ((forced === 'groq' || !forced) && env.GROQ_API_KEY) return pick('openai', env.GROQ_API_KEY, 'llama-3.1-8b-instant', 'https://api.groq.com/openai/v1');
   if ((forced === 'openrouter' || !forced) && env.OPENROUTER_API_KEY) return pick('openai', env.OPENROUTER_API_KEY, 'meta-llama/llama-3.1-8b-instruct', 'https://openrouter.ai/api/v1');
   if (forced === 'openai' && env.LLM_API_KEY) return pick('openai', env.LLM_API_KEY, 'gpt-4o-mini', 'https://api.openai.com/v1');
