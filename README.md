@@ -22,10 +22,10 @@ A real-time cricket match centre. A ball simulator drives an always-live match (
 
 ```bash
 npm install
-npm start                      # http://localhost:3000  (simulator starts automatically)
-npm test                       # 33 tests: unit + contract + realtime + 2-instance Redis
-node scripts/load-test.js http://localhost:3000 50 30   # 50 WebSocket clients against any deployment
-docker compose up --build      # 2 app instances + Redis + nginx on :8080
+npm start                        
+npm test                       
+node scripts/load-test.js http://localhost:3000 50 30   
+docker compose up --build      
 ```
 
 Copy `.env.example` for configuration. With no LLM key everything works using deterministic fallbacks (labelled `source: "template"`).

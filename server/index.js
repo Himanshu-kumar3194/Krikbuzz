@@ -1,7 +1,6 @@
 'use strict';
 const path = require('path');
-// Load .env if present (real environment variables always win). Needs Node >= 20.12.
-try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* no .env file */ }
+try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { }
 const { createApp } = require('./app');
 
 (async () => {

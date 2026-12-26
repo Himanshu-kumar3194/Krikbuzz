@@ -1,9 +1,5 @@
 'use strict';
-/**
- * Thin provider-agnostic LLM client: Gemini, Groq, OpenRouter, or any OpenAI-compatible endpoint.
- * Every call has a hard timeout and a circuit breaker, so a slow or dead provider can never
- * hold up the live feed. Callers always have a deterministic fallback.
- */
+
 function resolveConfig(env = process.env) {
   const forced = (env.LLM_PROVIDER || '').toLowerCase();
   const pick = (provider, key, model, baseUrl) => ({ provider, apiKey: key, model: env.LLM_MODEL || model, baseUrl: env.LLM_BASE_URL || baseUrl });

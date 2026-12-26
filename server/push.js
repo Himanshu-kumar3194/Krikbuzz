@@ -1,5 +1,4 @@
 'use strict';
-/** Web Push for wickets (bonus). VAPID keys are generated once and persisted in the meta table. */
 const webpush = require('web-push');
 
 function createPush(db, subject = 'mailto:admin@krikbuzz.live') {
