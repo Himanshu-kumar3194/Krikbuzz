@@ -1,14 +1,4 @@
 'use strict';
-/**
- * AI features, built so the model can never be the source of a number:
- *
- *  - Commentary: the model sees ONE delivery's data. Its output is validated (numbers, names, stat words)
- *    against that data and replaced by a template if anything is not supported. It runs off the hot path.
- *  - Innings summary: highlights are computed from stored balls; the model only rephrases them and is
- *    validated against the same facts.
- *  - Ask the match: the answer is assembled from facts queried out of our own tables. The model, if
- *    configured, may only CLASSIFY the question into a fixed intent list. It never writes the answer.
- */
 const { TEAMS } = require('./teams');
 const { computeScoreboard, oversStr } = require('./engine');
 const store = require('./store');
@@ -84,6 +74,18 @@ class CommentaryService {
   constructor({ db, llm, publish, concurrency = 3, maxPending = 12, staleMs = 6000 }) {
     Object.assign(this, { db, llm, publish, concurrency, maxPending, staleMs });
     this.queue = []; this.active = 0;
+    this.perMin = Number(process.env.LLM_COMMENTARY_PER_MIN || 12);   // keeps quota for Ask / summaries / moderation
+    this.sent = [];
+  }
+  /** Budget: ordinary balls get an AI line while under the per-minute budget; wickets, fours and sixes may use 1.5x. */
+  _withinBudget(msg) {
+    const now = Date.now();
+    this.sent = this.sent.filter((t) => now - t < 60000);
+    const notable = msg.wicket || msg.runsBat === 4 || msg.runsBat === 6;
+    const cap = notable ? Math.ceil(this.perMin * 1.5) : this.perMin;
+    if (this.sent.length >= cap) return false;
+    this.sent.push(now);
+    return true;
   }
   /** Synchronous, instant, never fails: gives the ball a template line before it is broadcast. */
   prepare(msg) {
@@ -95,6 +97,7 @@ class CommentaryService {
   /** Fire-and-forget: tries to upgrade the template to an LLM line. Dropped when the provider is slow. */
   enqueue(msg) {
     if (!this.llm || !this.llm.enabled()) return;
+    if (!this._withinBudget(msg)) return;                 // template line stays, quota is saved
     if (this.queue.length >= this.maxPending) this.queue.shift(); // newest balls matter most
     this.queue.push({ msg, at: Date.now() });
     this._drain();
